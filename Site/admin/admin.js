@@ -89,13 +89,13 @@ function itemMarkup(item, index, total) {
     : item.type === "video"
       ? '<div class="media-thumb"><video src="' + escapeHtml(item.src) + '#t=0.5" muted preload="metadata"></video><span class="media-play">▶</span></div>'
       : '<div class="media-thumb instagram-thumb"><span>◎</span></div>';
-  const kind = item.type === "instagram" ? "Instagram" : item.type === "video" ? "Vídeo" : "Fotografia";
+  const kind = item.type === "instagram" ? "Instagram" : item.type === "video" ? "Take / vídeo" : "Frame / foto";
   return '<article class="content-row" data-item-id="' + item.id + '">' + thumb +
     '<div class="content-info"><span class="eyebrow">' + kind + '</span>' +
-    '<input class="caption-input" type="text" value="' + escapeHtml(item.caption) + '" placeholder="Adicionar uma legenda..." data-action="caption" aria-label="Legenda do conteúdo"></div>' +
+    '<input class="caption-input" type="text" value="' + escapeHtml(item.caption) + '" placeholder="Adicionar uma legenda..." data-action="caption" aria-label="Legenda do registro"></div>' +
     '<div class="content-actions"><button class="icon-btn" title="Mover para cima" aria-label="Mover para cima" data-action="item-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
     '<button class="icon-btn" title="Mover para baixo" aria-label="Mover para baixo" data-action="item-down" ' + (index === total - 1 ? "disabled" : "") + '>↓</button>' +
-    '<button class="icon-btn danger" title="Excluir conteúdo" aria-label="Excluir conteúdo" data-action="item-delete">×</button></div></article>';
+    '<button class="icon-btn danger" title="Excluir registro" aria-label="Excluir registro" data-action="item-delete">×</button></div></article>';
 }
 
 function render() {
@@ -105,10 +105,10 @@ function render() {
   $("#statHighlights").textContent = highlights.length;
   $("#statItems").textContent = totalItems;
   $("#statPublished").textContent = published;
-  $("#listCount").textContent = highlights.length + (highlights.length === 1 ? " coleção" : " coleções");
+  $("#listCount").textContent = highlights.length + (highlights.length === 1 ? " produção" : " produções");
 
   if (!highlights.length) {
-    list.innerHTML = '<div class="empty-state"><div class="empty-icon">✳</div><h3>Seu portfólio começa aqui</h3><p>Crie sua primeira coleção para organizar os trabalhos por categoria, evento ou estilo.</p><button class="primary-btn" data-action="create-first">＋ Criar primeiro destaque</button></div>';
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">✳</div><h3>Seu portfólio começa aqui</h3><p>Crie sua primeira produção para organizar os trabalhos por categoria, evento ou estilo.</p><button class="primary-btn" data-action="create-first">＋ Criar primeiro destaque</button></div>';
     return;
   }
 
@@ -119,21 +119,21 @@ function render() {
       : '<button type="button" class="collection-cover cover-empty" data-action="cover"><span>＋</span><small>Adicionar capa</small></button>';
     return '<section class="collection-card" data-highlight-id="' + highlight.id + '">' +
       '<div class="collection-head">' + cover +
-      '<div class="collection-meta"><div class="collection-title-line"><span class="eyebrow">COLEÇÃO ' + String(index + 1).padStart(2,"0") + '</span>' +
+      '<div class="collection-meta"><div class="collection-title-line"><span class="eyebrow">PRODUÇÃO ' + String(index + 1).padStart(2,"0") + '</span>' +
       '<span class="status-pill ' + (highlight.published ? "is-live" : "is-hidden") + '"><i></i>' + (highlight.published ? "Publicado" : "Oculto") + '</span></div>' +
       '<input class="title-input" type="text" maxlength="80" value="' + escapeHtml(highlight.title) + '" data-action="title" aria-label="Nome do destaque">' +
-      '<div class="collection-subline"><span>' + highlight.items.length + (highlight.items.length === 1 ? " conteúdo" : " conteúdos") + '</span><label class="publish-toggle"><input type="checkbox" data-action="published" ' + (highlight.published ? "checked" : "") + '><span class="toggle-track"></span><span>Exibir no site</span></label></div></div>' +
-      '<div class="collection-actions"><button class="icon-btn" title="Mover coleção para cima" aria-label="Mover para cima" data-action="highlight-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
-      '<button class="icon-btn" title="Mover coleção para baixo" aria-label="Mover para baixo" data-action="highlight-down" ' + (index === highlights.length - 1 ? "disabled" : "") + '>↓</button>' +
-      '<button class="icon-btn danger" title="Excluir coleção" aria-label="Excluir coleção" data-action="highlight-delete">×</button></div></div>' +
+      '<div class="collection-subline"><span>' + highlight.items.length + (highlight.items.length === 1 ? " registro" : " registros") + '</span><label class="publish-toggle"><input type="checkbox" data-action="published" ' + (highlight.published ? "checked" : "") + '><span class="toggle-track"></span><span>Exibir no site</span></label></div></div>' +
+      '<div class="collection-actions"><button class="icon-btn" title="Mover produção para cima" aria-label="Mover para cima" data-action="highlight-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
+      '<button class="icon-btn" title="Mover produção para baixo" aria-label="Mover para baixo" data-action="highlight-down" ' + (index === highlights.length - 1 ? "disabled" : "") + '>↓</button>' +
+      '<button class="icon-btn danger" title="Excluir produção" aria-label="Excluir produção" data-action="highlight-delete">×</button></div></div>' +
       '<div class="collection-content"><div class="section-label"><span>CONTEÚDOS</span><span>' + String(highlight.items.length).padStart(2,"0") + '</span></div>' +
-      (items || '<div class="no-content">Esta coleção ainda não possui conteúdos.</div>') +
-      '<div class="add-content"><div class="add-heading"><span class="add-symbol">＋</span><div><strong>Adicionar conteúdo</strong><small>Fotos, vídeos ou publicações do Instagram</small></div></div>' +
+      (items || '<div class="no-content">Esta produção ainda não possui registros.</div>') +
+      '<div class="add-content"><div class="add-heading"><span class="add-symbol">＋</span><div><strong>Adicionar registro</strong><small>Fotos, vídeos ou publicações do Instagram</small></div></div>' +
       '<label class="upload-zone"><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" data-action="file"><span class="upload-icon">↥</span><span><b>Escolher arquivo</b><small>JPG, PNG, WebP, MP4, MOV ou WebM · até 50 MB</small></span></label>' +
       '<div class="or-divider"><span>OU ADICIONE UM LINK</span></div>' +
       '<input class="link-input" type="url" placeholder="https://www.instagram.com/reel/..." data-action="instagram">' +
       '<input class="caption-new" type="text" placeholder="Legenda (opcional)" data-action="new-caption">' +
-      '<div class="add-footer"><div class="prog" hidden><i></i></div><button class="primary-btn add-btn" data-action="add">Adicionar à coleção <span>↗</span></button></div></div></div></section>';
+      '<div class="add-footer"><div class="prog" hidden><i></i></div><button class="primary-btn add-btn" data-action="add">Adicionar à produção <span>↗</span></button></div></div></div></section>';
   }).join("");
 }
 async function moveItem(table, collection, index, nextIndex) {
@@ -195,7 +195,7 @@ $("#list").addEventListener("click", async (event) => {
       highlight.items.indexOf(item) + (action === "item-up" ? -1 : 1));
   }
   if (action === "highlight-delete") {
-    if (!confirm('Excluir "' + highlight.title + '" e todo o conteúdo dele?')) return;
+    if (!confirm('Excluir "' + highlight.title + '" e todo o registro dele?')) return;
     for (const entry of highlight.items) if (entry.type !== "instagram") await deleteStoredFile(entry.src);
     await deleteStoredFile(highlight.cover_url);
     if (await resultOf(supabase.from("portfolio_highlights").delete().eq("id", highlight.id), "Destaque excluído.")) {
@@ -204,8 +204,8 @@ $("#list").addEventListener("click", async (event) => {
     return;
   }
   if (action === "item-delete") {
-    if (!confirm("Remover este conteúdo?")) return;
-    if (await resultOf(supabase.from("portfolio_items").delete().eq("id", item.id), "Conteúdo removido.")) {
+    if (!confirm("Remover este registro?")) return;
+    if (await resultOf(supabase.from("portfolio_items").delete().eq("id", item.id), "Registro removido.")) {
       if (item.type !== "instagram") await deleteStoredFile(item.src);
       await loadHighlights();
     }
@@ -223,7 +223,7 @@ $("#list").addEventListener("click", async (event) => {
       if (!src) return notify("Link do Instagram inválido.", true);
       entry = { type: "instagram", src };
     } else {
-      return notify("Escolha uma foto/vídeo ou cole um link do Instagram.", true);
+      return notify("Selecione uma imagem, vídeo ou link de publicação.", true);
     }
 
     button.disabled = true;
@@ -238,7 +238,7 @@ $("#list").addEventListener("click", async (event) => {
       if (!highlight.cover_url && entry.type === "image") {
         await supabase.from("portfolio_highlights").update({ cover_url: src }).eq("id", highlight.id);
       }
-      notify("Conteúdo adicionado.");
+      notify("Registro adicionado.");
       await loadHighlights();
     } catch (error) {
       notify(error.message, true);
@@ -272,7 +272,7 @@ $("#list").addEventListener("change", async (event) => {
 });
 
 $("#newH").addEventListener("click", async () => {
-  const title = prompt("Nome do destaque (ex.: Casamentos)");
+  const title = prompt("Nome da produção (ex.: Casamentos)");
   if (!title || !title.trim()) return;
   if (title.trim().length > 80) return notify("O nome pode ter até 80 caracteres.", true);
   const position = (highlights.at(-1)?.position ?? -1) + 1;
