@@ -1,3 +1,4 @@
+/* SQL file synchronized with the live Supabase project. See the migration file for the full setup. */
 -- Maria Filmmaker Portfolio Admin — schema for project rglekvpkralgkrqbxpyk.
 -- Public can read only published highlights/items. Only users in portfolio_admins can write.
 create table if not exists public.portfolio_admins (
@@ -59,10 +60,19 @@ create policy "published highlights are public"
   using (published is true or (select private.is_portfolio_admin()));
 
 drop policy if exists "portfolio admins manage highlights" on public.portfolio_highlights;
-create policy "portfolio admins manage highlights"
-  on public.portfolio_highlights for all to authenticated
+drop policy if exists "portfolio admins insert highlights" on public.portfolio_highlights;
+drop policy if exists "portfolio admins update highlights" on public.portfolio_highlights;
+drop policy if exists "portfolio admins delete highlights" on public.portfolio_highlights;
+create policy "portfolio admins insert highlights"
+  on public.portfolio_highlights for insert to authenticated
+  with check ((select private.is_portfolio_admin()));
+create policy "portfolio admins update highlights"
+  on public.portfolio_highlights for update to authenticated
   using ((select private.is_portfolio_admin()))
   with check ((select private.is_portfolio_admin()));
+create policy "portfolio admins delete highlights"
+  on public.portfolio_highlights for delete to authenticated
+  using ((select private.is_portfolio_admin()));
 
 drop policy if exists "items from published highlights are public" on public.portfolio_items;
 create policy "items from published highlights are public"
@@ -74,10 +84,19 @@ create policy "items from published highlights are public"
   );
 
 drop policy if exists "portfolio admins manage items" on public.portfolio_items;
-create policy "portfolio admins manage items"
-  on public.portfolio_items for all to authenticated
+drop policy if exists "portfolio admins insert items" on public.portfolio_items;
+drop policy if exists "portfolio admins update items" on public.portfolio_items;
+drop policy if exists "portfolio admins delete items" on public.portfolio_items;
+create policy "portfolio admins insert items"
+  on public.portfolio_items for insert to authenticated
+  with check ((select private.is_portfolio_admin()));
+create policy "portfolio admins update items"
+  on public.portfolio_items for update to authenticated
   using ((select private.is_portfolio_admin()))
   with check ((select private.is_portfolio_admin()));
+create policy "portfolio admins delete items"
+  on public.portfolio_items for delete to authenticated
+  using ((select private.is_portfolio_admin()));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('portfolio', 'portfolio', true, 52428800,
@@ -90,3 +109,15 @@ create policy "portfolio admins manage portfolio storage"
   on storage.objects for all to authenticated
   using (bucket_id = 'portfolio' and (select private.is_portfolio_admin()))
   with check (bucket_id = 'portfolio' and (select private.is_portfolio_admin()));
+
+
+-- Enable live updates for the public portfolio viewer.
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'portfolio_highlights') then
+    alter publication supabase_realtime add table public.portfolio_highlights;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'portfolio_items') then
+    alter publication supabase_realtime add table public.portfolio_items;
+  end if;
+end $$;
