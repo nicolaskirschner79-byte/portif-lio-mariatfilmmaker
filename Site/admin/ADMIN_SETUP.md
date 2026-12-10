@@ -1,20 +1,18 @@
 # Painel administrador — Maria Filmmaker
 
-O projeto dedicado **Mariatfilmmaker-Portfolio** (`rglekvpkralgkrqbxpyk`), na região São Paulo, já possui tabelas, RLS, bucket de mídia e Realtime. O SQL está versionado em `admin-schema.sql` e `supabase/migrations/`.
+O projeto dedicado **Mariatfilmmaker-Portfolio** (`rglekvpkralgkrqbxpyk`), na região São Paulo, já possui tabelas, RLS, bucket de mídia, Realtime e uma lista privada de e-mails administrativos autorizados.
 
-## Ativar o acesso administrativo (uma única vez)
+## Ativar o acesso do administrador
 
-1. Abra o projeto [Mariatfilmmaker-Portfolio](https://supabase.com/dashboard/project/rglekvpkralgkrqbxpyk).
-2. Entre em **Authentication → Users → Add user** e crie o usuário administrador com o e-mail que será usado no painel. Não existe botão de cadastro público no painel.
-3. Copie o UUID do usuário recém-criado e execute no **SQL Editor**:
+O endereço combinado já está autorizado no Supabase. **Ainda é necessário criar ou convidar a conta de autenticação**:
 
-   ```sql
-   insert into public.portfolio_admins (user_id)
-   values ('UUID-DO-USUARIO-AQUI')
-   on conflict (user_id) do nothing;
-   ```
+1. Abra [Authentication → Users](https://supabase.com/dashboard/project/rglekvpkralgkrqbxpyk/auth/users).
+2. Use **Add user** ou **Invite user** com o endereço de e-mail previamente combinado.
+3. Se enviar um convite, abra o e-mail e conclua a confirmação.
+4. Depois que o endereço estiver confirmado no Supabase, um gatilho do banco adicionará automaticamente o UUID em `public.portfolio_admins`.
+5. Acesse o [painel administrativo](https://portif-lio-mariatfilmmaker.vercel.app/Site/admin/) e entre com o e-mail e senha da conta criada.
 
-4. Publique o repositório como site estático com a raiz do repositório como diretório de publicação. Acesse `/Site/admin/` e entre com o e-mail e senha criados no passo 2.
+Não é necessário copiar UUID nem executar SQL manualmente. O painel não oferece cadastro público. Apenas os endereços incluídos na lista privada podem receber o vínculo de administrador.
 
 ## O que o painel permite
 
@@ -22,7 +20,7 @@ O projeto dedicado **Mariatfilmmaker-Portfolio** (`rglekvpkralgkrqbxpyk`), na re
 - Alterar a imagem de capa.
 - Enviar fotos e vídeos ou adicionar o link de um post/reel público do Instagram.
 - Editar legendas, reordenar conteúdo, publicar/ocultar e excluir destaques ou itens.
-- Atualizar o site público em tempo real por Supabase Realtime, sem novo deploy, depois que ele estiver integrado.
+- Atualizar o site público em tempo real por Supabase Realtime, sem novo deploy.
 
 O upload aceita JPG, PNG, WebP, MP4, MOV e WebM, até 50 MB por arquivo.
 
@@ -30,33 +28,18 @@ O upload aceita JPG, PNG, WebP, MP4, MOV e WebM, até 50 MB por arquivo.
 
 O site público usa uma conexão de captura de leads própria. **Não substitua nem altere** `/leads/supabase-config.js`, pois esse arquivo pertence ao fluxo de leads.
 
-1. Copie `portfolio-config.js` deste repositório para a raiz do site público.
-2. Copie `Site/destaques.js` e `Site/destaques.css` para a pasta `Site/` do site público.
-3. Na seção de portfólio do `Site/site.html`, adicione o contêiner:
+A integração já foi publicada no repositório [mariatfilmmaker02](https://github.com/nicolaskirschner79-byte/mariatfilmmaker02):
 
-   ```html
-   <div class="hl-row" id="hl-row" role="list" aria-label="Destaques de trabalhos"></div>
-   ```
-
-4. No `<head>` do site, inclua:
-
-   ```html
-   <link rel="stylesheet" href="destaques.css">
-   ```
-
-5. Antes de `</body>`, carregue:
-
-   ```html
-   <script src="destaques.js" defer></script>
-   ```
-
-6. Publique o site. O painel e o site público podem ficar em projetos de hospedagem diferentes, desde que ambos entreguem `portfolio-config.js` e os arquivos de destaques nos caminhos acima.
+- `portfolio-config.js` na raiz;
+- `Site/destaques.js` e `Site/destaques.css`;
+- contêiner `#hl-row` e carregamento dos arquivos em `Site/site.html`.
 
 ## Segurança
 
 - O painel não contém cadastro público.
+- A lista de e-mails autorizados fica em schema privado, sem acesso pela API pública.
 - A autorização de escrita depende de `public.portfolio_admins` e das políticas RLS no banco e no Storage.
-- A leitura pública é limitada a destaques publicados e seus itens publicados.
+- A leitura pública é limitada a destaques publicados e seus itens.
 - `portfolio-config.js` contém somente a chave publishable pública. Nunca coloque chaves `service_role` ou `sb_secret_...` no navegador ou no GitHub.
 
 ## Instagram
