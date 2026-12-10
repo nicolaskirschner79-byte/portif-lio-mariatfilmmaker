@@ -1,0 +1,8 @@
+SISTEMA ADMINISTRADOR DO PORTFÓLIO — MARIA FILMMAKER
+
+Este repositório contém o painel de administração dos destaques do portfólio e os arquivos que carregam os destaques no site público.
+
+O projeto Supabase dedicado está em: rglekvpkralgkrqbxpyk
+URL: https://rglekvpkralgkrqbxpyk.supabase.co
+
+Consulte Site/admin/ADMIN_SETUP.md para ativar o usuário administrador e integrar os arquivos ao site público.
