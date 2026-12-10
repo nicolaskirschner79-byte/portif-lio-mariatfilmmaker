@@ -115,7 +115,7 @@ function render() {
   list.innerHTML = highlights.map((highlight, index) => {
     const items = highlight.items.map((item, itemIndex) => itemMarkup(item, itemIndex, highlight.items.length)).join("");
     const cover = highlight.cover_url
-      ? '<div class="collection-cover" data-action="cover" role="button" tabindex="0" aria-label="Alterar capa" style="background-image:url(&quot;' + escapeHtml(highlight.cover_url) + '&quot;)"><span class="cover-edit">Editar capa</span></div>'
+      ? '<button type="button" class="collection-cover" data-action="cover" aria-label="Alterar capa" style="background-image:url(&quot;' + escapeHtml(highlight.cover_url) + '&quot;)"><span class="cover-edit">Editar capa</span></button>'
       : '<button type="button" class="collection-cover cover-empty" data-action="cover"><span>＋</span><small>Adicionar capa</small></button>';
     return '<section class="collection-card" data-highlight-id="' + highlight.id + '">' +
       '<div class="collection-head">' + cover +
@@ -171,6 +171,10 @@ $("#list").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-action]");
   if (!button || button.tagName === "INPUT") return;
   const action = button.dataset.action;
+  if (action === "create-first") {
+    $("#newH").click();
+    return;
+  }
   const section = button.closest("[data-highlight-id]");
   if (!section) return;
   const highlight = highlights.find((item) => item.id === section.dataset.highlightId);
@@ -257,8 +261,9 @@ $("#list").addEventListener("change", async (event) => {
     await resultOf(supabase.from("portfolio_highlights").update({ title }).eq("id", highlight.id), "Nome salvo.");
   }
   if (input.dataset.action === "published") {
-    await resultOf(supabase.from("portfolio_highlights").update({ published: input.checked }).eq("id", highlight.id),
+    const saved = await resultOf(supabase.from("portfolio_highlights").update({ published: input.checked }).eq("id", highlight.id),
       input.checked ? "Destaque publicado." : "Destaque ocultado.");
+    if (saved) await loadHighlights();
   }
   if (input.dataset.action === "caption") {
     const itemId = input.closest("[data-item-id]").dataset.itemId;
