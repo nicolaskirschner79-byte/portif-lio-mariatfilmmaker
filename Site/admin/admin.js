@@ -85,48 +85,57 @@ async function loadHighlights() {
 
 function itemMarkup(item, index, total) {
   const thumb = item.type === "image"
-    ? '<div class="thumb" style="background-image:url(&quot;' + escapeHtml(item.src) + '&quot;)"></div>'
+    ? '<div class="media-thumb" style="background-image:url(&quot;' + escapeHtml(item.src) + '&quot;)"></div>'
     : item.type === "video"
-      ? '<div class="thumb"><video src="' + escapeHtml(item.src) + '#t=0.5" muted preload="metadata"></video></div>'
-      : '<div class="thumb">📷</div>';
-
-  return '<div class="item" data-item-id="' + item.id + '">' + thumb +
-    '<div class="grow"><span class="tag">' + (item.type === "instagram" ? "Instagram" : item.type === "video" ? "Vídeo" : "Foto") + '</span>' +
-    '<input type="text" value="' + escapeHtml(item.caption) + '" placeholder="Legenda (opcional)" data-action="caption"></div>' +
-    '<div class="row"><button class="ghost" data-action="item-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
-    '<button class="ghost" data-action="item-down" ' + (index === total - 1 ? "disabled" : "") + '>↓</button>' +
-    '<button class="bad" data-action="item-delete">🗑</button></div></div>';
+      ? '<div class="media-thumb"><video src="' + escapeHtml(item.src) + '#t=0.5" muted preload="metadata"></video><span class="media-play">▶</span></div>'
+      : '<div class="media-thumb instagram-thumb"><span>◎</span></div>';
+  const kind = item.type === "instagram" ? "Instagram" : item.type === "video" ? "Vídeo" : "Fotografia";
+  return '<article class="content-row" data-item-id="' + item.id + '">' + thumb +
+    '<div class="content-info"><span class="eyebrow">' + kind + '</span>' +
+    '<input class="caption-input" type="text" value="' + escapeHtml(item.caption) + '" placeholder="Adicionar uma legenda..." data-action="caption" aria-label="Legenda do conteúdo"></div>' +
+    '<div class="content-actions"><button class="icon-btn" title="Mover para cima" aria-label="Mover para cima" data-action="item-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
+    '<button class="icon-btn" title="Mover para baixo" aria-label="Mover para baixo" data-action="item-down" ' + (index === total - 1 ? "disabled" : "") + '>↓</button>' +
+    '<button class="icon-btn danger" title="Excluir conteúdo" aria-label="Excluir conteúdo" data-action="item-delete">×</button></div></article>';
 }
 
 function render() {
   const list = $("#list");
+  const totalItems = highlights.reduce((sum, highlight) => sum + highlight.items.length, 0);
+  const published = highlights.filter((highlight) => highlight.published).length;
+  $("#statHighlights").textContent = highlights.length;
+  $("#statItems").textContent = totalItems;
+  $("#statPublished").textContent = published;
+  $("#listCount").textContent = highlights.length + (highlights.length === 1 ? " coleção" : " coleções");
+
   if (!highlights.length) {
-    list.innerHTML = '<div class="empty">Nenhum destaque cadastrado.<br>Crie o primeiro para começar.</div>';
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">✳</div><h3>Seu portfólio começa aqui</h3><p>Crie sua primeira coleção para organizar os trabalhos por categoria, evento ou estilo.</p><button class="primary-btn" data-action="create-first">＋ Criar primeiro destaque</button></div>';
     return;
   }
 
   list.innerHTML = highlights.map((highlight, index) => {
-    const items = highlight.items.map((item, itemIndex) =>
-      itemMarkup(item, itemIndex, highlight.items.length)
-    ).join("");
-
-    return '<section class="card" data-highlight-id="' + highlight.id + '">' +
-      '<div class="row">' +
-      '<button type="button" class="cover" data-action="cover" title="Alterar capa" style="background-image:url(&quot;' + escapeHtml(highlight.cover_url || "") + '&quot;)"></button>' +
-      '<div class="grow"><input type="text" value="' + escapeHtml(highlight.title) + '" data-action="title" aria-label="Nome do destaque">' +
-      '<label class="sw"><input type="checkbox" data-action="published" ' + (highlight.published ? "checked" : "") + '> Visível no site</label></div>' +
-      '<div class="row"><button class="ghost" data-action="highlight-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
-      '<button class="ghost" data-action="highlight-down" ' + (index === highlights.length - 1 ? "disabled" : "") + '>↓</button>' +
-      '<button class="bad" data-action="highlight-delete">🗑</button></div></div>' + items +
-      '<div class="add"><b>Adicionar conteúdo</b>' +
-      '<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" data-action="file">' +
-      '<small class="mu">Ou cole o link de um post/reel público do Instagram.</small>' +
-      '<input type="url" placeholder="https://www.instagram.com/reel/..." data-action="instagram">' +
-      '<input type="text" placeholder="Legenda (opcional)" data-action="new-caption">' +
-      '<div class="prog" hidden><i></i></div><button data-action="add">Adicionar</button></div></section>';
+    const items = highlight.items.map((item, itemIndex) => itemMarkup(item, itemIndex, highlight.items.length)).join("");
+    const cover = highlight.cover_url
+      ? '<div class="collection-cover" data-action="cover" role="button" tabindex="0" aria-label="Alterar capa" style="background-image:url(&quot;' + escapeHtml(highlight.cover_url) + '&quot;)"><span class="cover-edit">Editar capa</span></div>'
+      : '<button type="button" class="collection-cover cover-empty" data-action="cover"><span>＋</span><small>Adicionar capa</small></button>';
+    return '<section class="collection-card" data-highlight-id="' + highlight.id + '">' +
+      '<div class="collection-head">' + cover +
+      '<div class="collection-meta"><div class="collection-title-line"><span class="eyebrow">COLEÇÃO ' + String(index + 1).padStart(2,"0") + '</span>' +
+      '<span class="status-pill ' + (highlight.published ? "is-live" : "is-hidden") + '"><i></i>' + (highlight.published ? "Publicado" : "Oculto") + '</span></div>' +
+      '<input class="title-input" type="text" maxlength="80" value="' + escapeHtml(highlight.title) + '" data-action="title" aria-label="Nome do destaque">' +
+      '<div class="collection-subline"><span>' + highlight.items.length + (highlight.items.length === 1 ? " conteúdo" : " conteúdos") + '</span><label class="publish-toggle"><input type="checkbox" data-action="published" ' + (highlight.published ? "checked" : "") + '><span class="toggle-track"></span><span>Exibir no site</span></label></div></div>' +
+      '<div class="collection-actions"><button class="icon-btn" title="Mover coleção para cima" aria-label="Mover para cima" data-action="highlight-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
+      '<button class="icon-btn" title="Mover coleção para baixo" aria-label="Mover para baixo" data-action="highlight-down" ' + (index === highlights.length - 1 ? "disabled" : "") + '>↓</button>' +
+      '<button class="icon-btn danger" title="Excluir coleção" aria-label="Excluir coleção" data-action="highlight-delete">×</button></div></div>' +
+      '<div class="collection-content"><div class="section-label"><span>CONTEÚDOS</span><span>' + String(highlight.items.length).padStart(2,"0") + '</span></div>' +
+      (items || '<div class="no-content">Esta coleção ainda não possui conteúdos.</div>') +
+      '<div class="add-content"><div class="add-heading"><span class="add-symbol">＋</span><div><strong>Adicionar conteúdo</strong><small>Fotos, vídeos ou publicações do Instagram</small></div></div>' +
+      '<label class="upload-zone"><input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" data-action="file"><span class="upload-icon">↥</span><span><b>Escolher arquivo</b><small>JPG, PNG, WebP, MP4, MOV ou WebM · até 50 MB</small></span></label>' +
+      '<div class="or-divider"><span>OU ADICIONE UM LINK</span></div>' +
+      '<input class="link-input" type="url" placeholder="https://www.instagram.com/reel/..." data-action="instagram">' +
+      '<input class="caption-new" type="text" placeholder="Legenda (opcional)" data-action="new-caption">' +
+      '<div class="add-footer"><div class="prog" hidden><i></i></div><button class="primary-btn add-btn" data-action="add">Adicionar à coleção <span>↗</span></button></div></div></div></section>';
   }).join("");
 }
-
 async function moveItem(table, collection, index, nextIndex) {
   if (nextIndex < 0 || nextIndex >= collection.length) return;
   const current = collection[index];
