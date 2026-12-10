@@ -1,0 +1,301 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../portfolio-config.js";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const BUCKET = "portfolio";
+const $ = (selector) => document.querySelector(selector);
+let highlights = [];
+
+function notify(message, isError = false) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.className = "on" + (isError ? " err" : "");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => (toast.className = ""), 3000);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+async function resultOf(query, successMessage) {
+  const { error } = await query;
+  if (error) {
+    notify(error.message || "Não foi possível salvar a alteração.", true);
+    return false;
+  }
+  if (successMessage) notify(successMessage);
+  return true;
+}
+
+function instagramUrl(value) {
+  const match = String(value).trim().match(/instagram\.com\/(?:[^/?#]+\/)?(p|reel|reels|tv)\/([\w-]+)/i);
+  if (!match) return null;
+  const kind = match[1].toLowerCase() === "reels" ? "reel" : match[1].toLowerCase();
+  return "https://www.instagram.com/" + kind + "/" + match[2] + "/";
+}
+
+async function uploadFile(file, folder) {
+  const types = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "video/webm"];
+  if (!types.includes(file.type)) throw new Error("Formato não permitido. Use JPG, PNG, WebP, MP4, MOV ou WebM.");
+  if (file.size > 50 * 1024 * 1024) throw new Error("O limite por arquivo é 50 MB.");
+  const extension = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+    contentType: file.type, cacheControl: "31536000", upsert: false
+  });
+  if (error) throw error;
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function deleteStoredFile(publicUrl) {
+  if (!publicUrl) return;
+  try {
+    const parsed = new URL(publicUrl, location.origin);
+    const marker = "/storage/v1/object/public/" + BUCKET + "/";
+    const index = parsed.pathname.indexOf(marker);
+    if (index < 0) return;
+    const objectPath = decodeURIComponent(parsed.pathname.slice(index + marker.length));
+    if (objectPath) {
+      const { error } = await supabase.storage.from(BUCKET).remove([objectPath]);
+      if (error) console.warn("Falha ao remover arquivo do Storage:", error.message);
+    }
+  } catch (error) {
+    console.warn("URL de arquivo inválida:", error);
+  }
+}
+
+async function loadHighlights() {
+  const { data, error } = await supabase
+    .from("portfolio_highlights")
+    .select("*, portfolio_items(*)")
+    .order("position");
+  if (error) {
+    notify(error.message, true);
+    return;
+  }
+  highlights = (data || []).map((item) => ({
+    ...item,
+    items: (item.portfolio_items || []).sort((a, b) => a.position - b.position)
+  }));
+  render();
+}
+
+function itemMarkup(item, index, total) {
+  const thumb = item.type === "image"
+    ? '<div class="thumb" style="background-image:url(&quot;' + escapeHtml(item.src) + '&quot;)"></div>'
+    : item.type === "video"
+      ? '<div class="thumb"><video src="' + escapeHtml(item.src) + '#t=0.5" muted preload="metadata"></video></div>'
+      : '<div class="thumb">📷</div>';
+
+  return '<div class="item" data-item-id="' + item.id + '">' + thumb +
+    '<div class="grow"><span class="tag">' + (item.type === "instagram" ? "Instagram" : item.type === "video" ? "Vídeo" : "Foto") + '</span>' +
+    '<input type="text" value="' + escapeHtml(item.caption) + '" placeholder="Legenda (opcional)" data-action="caption"></div>' +
+    '<div class="row"><button class="ghost" data-action="item-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
+    '<button class="ghost" data-action="item-down" ' + (index === total - 1 ? "disabled" : "") + '>↓</button>' +
+    '<button class="bad" data-action="item-delete">🗑</button></div></div>';
+}
+
+function render() {
+  const list = $("#list");
+  if (!highlights.length) {
+    list.innerHTML = '<div class="empty">Nenhum destaque cadastrado.<br>Crie o primeiro para começar.</div>';
+    return;
+  }
+
+  list.innerHTML = highlights.map((highlight, index) => {
+    const items = highlight.items.map((item, itemIndex) =>
+      itemMarkup(item, itemIndex, highlight.items.length)
+    ).join("");
+
+    return '<section class="card" data-highlight-id="' + highlight.id + '">' +
+      '<div class="row">' +
+      '<button type="button" class="cover" data-action="cover" title="Alterar capa" style="background-image:url(&quot;' + escapeHtml(highlight.cover_url || "") + '&quot;)"></button>' +
+      '<div class="grow"><input type="text" value="' + escapeHtml(highlight.title) + '" data-action="title" aria-label="Nome do destaque">' +
+      '<label class="sw"><input type="checkbox" data-action="published" ' + (highlight.published ? "checked" : "") + '> Visível no site</label></div>' +
+      '<div class="row"><button class="ghost" data-action="highlight-up" ' + (index === 0 ? "disabled" : "") + '>↑</button>' +
+      '<button class="ghost" data-action="highlight-down" ' + (index === highlights.length - 1 ? "disabled" : "") + '>↓</button>' +
+      '<button class="bad" data-action="highlight-delete">🗑</button></div></div>' + items +
+      '<div class="add"><b>Adicionar conteúdo</b>' +
+      '<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" data-action="file">' +
+      '<small class="mu">Ou cole o link de um post/reel público do Instagram.</small>' +
+      '<input type="url" placeholder="https://www.instagram.com/reel/..." data-action="instagram">' +
+      '<input type="text" placeholder="Legenda (opcional)" data-action="new-caption">' +
+      '<div class="prog" hidden><i></i></div><button data-action="add">Adicionar</button></div></section>';
+  }).join("");
+}
+
+async function moveItem(table, collection, index, nextIndex) {
+  if (nextIndex < 0 || nextIndex >= collection.length) return;
+  const current = collection[index];
+  const adjacent = collection[nextIndex];
+  const currentPosition = current.position;
+  const adjacentPosition = adjacent.position;
+  const first = await resultOf(supabase.from(table).update({ position: adjacentPosition }).eq("id", current.id));
+  if (!first) return;
+  const second = await resultOf(supabase.from(table).update({ position: currentPosition }).eq("id", adjacent.id));
+  if (second) await loadHighlights();
+}
+
+let coverTarget = null;
+$("#coverFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file || !coverTarget) return;
+  if (!file.type.startsWith("image/")) return notify("A capa precisa ser uma imagem.", true);
+  try {
+    notify("Enviando capa…");
+    const url = await uploadFile(file, coverTarget);
+    const saved = await resultOf(
+      supabase.from("portfolio_highlights").update({ cover_url: url }).eq("id", coverTarget),
+      "Capa atualizada."
+    );
+    if (saved) await loadHighlights();
+  } catch (error) {
+    notify(error.message, true);
+  }
+});
+
+$("#list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button || button.tagName === "INPUT") return;
+  const action = button.dataset.action;
+  const section = button.closest("[data-highlight-id]");
+  if (!section) return;
+  const highlight = highlights.find((item) => item.id === section.dataset.highlightId);
+  const itemElement = button.closest("[data-item-id]");
+  const item = itemElement && highlight.items.find((entry) => entry.id === itemElement.dataset.itemId);
+
+  if (action === "cover") {
+    coverTarget = highlight.id;
+    $("#coverFile").click();
+    return;
+  }
+  if (action === "highlight-up" || action === "highlight-down") {
+    return moveItem("portfolio_highlights", highlights, highlights.indexOf(highlight),
+      highlights.indexOf(highlight) + (action === "highlight-up" ? -1 : 1));
+  }
+  if (action === "item-up" || action === "item-down") {
+    return moveItem("portfolio_items", highlight.items, highlight.items.indexOf(item),
+      highlight.items.indexOf(item) + (action === "item-up" ? -1 : 1));
+  }
+  if (action === "highlight-delete") {
+    if (!confirm('Excluir "' + highlight.title + '" e todo o conteúdo dele?')) return;
+    for (const entry of highlight.items) if (entry.type !== "instagram") await deleteStoredFile(entry.src);
+    await deleteStoredFile(highlight.cover_url);
+    if (await resultOf(supabase.from("portfolio_highlights").delete().eq("id", highlight.id), "Destaque excluído.")) {
+      await loadHighlights();
+    }
+    return;
+  }
+  if (action === "item-delete") {
+    if (!confirm("Remover este conteúdo?")) return;
+    if (await resultOf(supabase.from("portfolio_items").delete().eq("id", item.id), "Conteúdo removido.")) {
+      if (item.type !== "instagram") await deleteStoredFile(item.src);
+      await loadHighlights();
+    }
+    return;
+  }
+  if (action === "add") {
+    const file = section.querySelector('[data-action="file"]').files[0];
+    const rawInstagram = section.querySelector('[data-action="instagram"]').value.trim();
+    const caption = section.querySelector('[data-action="new-caption"]').value.trim();
+    let entry;
+    if (file) {
+      entry = { type: file.type.startsWith("video/") ? "video" : "image", file };
+    } else if (rawInstagram) {
+      const src = instagramUrl(rawInstagram);
+      if (!src) return notify("Link do Instagram inválido.", true);
+      entry = { type: "instagram", src };
+    } else {
+      return notify("Escolha uma foto/vídeo ou cole um link do Instagram.", true);
+    }
+
+    button.disabled = true;
+    section.querySelector(".prog").hidden = !entry.file;
+    try {
+      const src = entry.file ? await uploadFile(entry.file, highlight.id) : entry.src;
+      const position = (highlight.items.at(-1)?.position ?? -1) + 1;
+      const inserted = await supabase.from("portfolio_items").insert({
+        highlight_id: highlight.id, type: entry.type, src, caption, position
+      });
+      if (inserted.error) throw inserted.error;
+      if (!highlight.cover_url && entry.type === "image") {
+        await supabase.from("portfolio_highlights").update({ cover_url: src }).eq("id", highlight.id);
+      }
+      notify("Conteúdo adicionado.");
+      await loadHighlights();
+    } catch (error) {
+      notify(error.message, true);
+    } finally {
+      button.disabled = false;
+      section.querySelector(".prog").hidden = true;
+    }
+  }
+});
+
+$("#list").addEventListener("change", async (event) => {
+  const input = event.target;
+  const section = input.closest("[data-highlight-id]");
+  if (!section) return;
+  const highlight = highlights.find((item) => item.id === section.dataset.highlightId);
+  if (input.dataset.action === "title") {
+    const title = input.value.trim();
+    if (!title) return notify("O nome não pode ficar vazio.", true);
+    if (title.length > 80) return notify("O nome pode ter até 80 caracteres.", true);
+    await resultOf(supabase.from("portfolio_highlights").update({ title }).eq("id", highlight.id), "Nome salvo.");
+  }
+  if (input.dataset.action === "published") {
+    await resultOf(supabase.from("portfolio_highlights").update({ published: input.checked }).eq("id", highlight.id),
+      input.checked ? "Destaque publicado." : "Destaque ocultado.");
+  }
+  if (input.dataset.action === "caption") {
+    const itemId = input.closest("[data-item-id]").dataset.itemId;
+    await resultOf(supabase.from("portfolio_items").update({ caption: input.value.trim() }).eq("id", itemId), "Legenda salva.");
+  }
+});
+
+$("#newH").addEventListener("click", async () => {
+  const title = prompt("Nome do destaque (ex.: Casamentos)");
+  if (!title || !title.trim()) return;
+  if (title.trim().length > 80) return notify("O nome pode ter até 80 caracteres.", true);
+  const position = (highlights.at(-1)?.position ?? -1) + 1;
+  if (await resultOf(supabase.from("portfolio_highlights").insert({
+    title: title.trim(), position
+  }), "Destaque criado.")) await loadHighlights();
+});
+
+async function openPanel(session) {
+  const { data, error } = await supabase.from("portfolio_admins")
+    .select("user_id").eq("user_id", session.user.id).maybeSingle();
+  if (error || !data) {
+    await supabase.auth.signOut();
+    $("#login").hidden = false;
+    $("#lerr").textContent = "Este usuário não está autorizado como administrador.";
+    return;
+  }
+  $("#login").hidden = true;
+  $("#panel").hidden = false;
+  await loadHighlights();
+}
+
+$("#login").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("#lerr").textContent = "";
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: $("#em").value.trim(), password: $("#pw").value
+  });
+  if (error) $("#lerr").textContent = "E-mail ou senha incorretos.";
+  else await openPanel(data.session);
+});
+
+$("#out").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  location.reload();
+});
+
+const { data: sessionData } = await supabase.auth.getSession();
+if (sessionData.session) await openPanel(sessionData.session);
+else $("#login").hidden = false;
