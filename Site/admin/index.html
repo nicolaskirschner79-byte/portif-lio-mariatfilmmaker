@@ -4,50 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel · Maria Trindade</title>
-<style>
-:root{--bg:#0b101b;--card:#131a2a;--line:#243049;--tx:#eef1f8;--mu:#8e9ab5;--ac:#6f8dff;--ok:#4cd694;--bad:#ff6b73}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 0 60px}
-.wrap{max-width:760px;margin:0 auto;padding:18px}
-h1{font:600 22px/1.2 Georgia,serif;margin:0}small,.mu{color:var(--mu)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
-button,.btn{font:600 13px/1 inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#fff;cursor:pointer}
-button.ghost{background:#ffffff12;color:var(--tx)}button.bad{background:#ff6b7322;color:var(--bad)}button:disabled{opacity:.5}
-input[type=text],input[type=email],input[type=password],input[type=url]{width:100%;background:#0b101b;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
-.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1;min-width:0}
-.cover{width:56px;height:56px;border-radius:50%;background:#1a2236 center/cover;border:2px solid var(--ac);flex:none;cursor:pointer}
-.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.thumb{width:48px;height:64px;border-radius:8px;background:#1a2236 center/cover;flex:none;display:grid;place-items:center;font-size:20px;overflow:hidden}
-.thumb video{width:100%;height:100%;object-fit:cover}
-.add{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px;display:grid;gap:8px}
-.tag{font-size:11px;padding:3px 8px;border-radius:99px;background:#ffffff12;color:var(--mu)}
-.sw{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
-#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#0b101b;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:9}
-#toast.on{opacity:1}#toast.err{background:var(--bad);color:#fff}
-.login{max-width:380px;margin:12vh auto 0;display:grid;gap:12px}
-[hidden]{display:none!important}.empty{text-align:center;padding:40px 10px;color:var(--mu)}
-.prog{height:4px;background:#ffffff18;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:40%;background:var(--ac);animation:p 1s infinite alternate}@keyframes p{to{margin-left:60%}
-}
-@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.top>.row{width:100%;justify-content:flex-end}.item{align-items:flex-start}.item .row{gap:4px}.item button{padding:9px 10px}}
-</style>
+<meta name="theme-color" content="#10100f">
+<title>Estúdio · Maria Trindade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<div class="wrap" id="app">
-  <form class="login card" id="login" hidden>
-    <h1>Painel do portfólio</h1><small>Entre para editar os destaques do site.</small>
-    <input type="email" id="em" placeholder="E-mail" autocomplete="username" required>
-    <input type="password" id="pw" placeholder="Senha" autocomplete="current-password" required>
-    <button>Entrar</button><small id="lerr" style="color:var(--bad)"></small>
-  </form>
-  <div id="panel" hidden>
-    <div class="top"><div><h1>Destaques do portfólio</h1><small>As mudanças aparecem no site automaticamente.</small></div>
-      <div class="row"><a class="btn ghost" href="https://mariatfilmmaker02.vercel.app/Site/site.html#portfolio" target="_blank" rel="noopener" style="text-decoration:none">Ver site</a><button class="ghost" id="out">Sair</button></div></div>
-    <div id="list"></div>
-    <button id="newH" style="width:100%">+ Novo destaque</button>
-  </div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Maria Trindade Estúdio">
+      <span class="brand-mark">M<span>.</span></span>
+      <span class="brand-copy"><strong>MARIA TRINDADE</strong><small>FILMMAKER STUDIO</small></span>
+    </a>
+    <div class="side-label">ESPAÇO DE TRABALHO</div>
+    <nav class="side-nav" aria-label="Navegação principal">
+      <a class="nav-link active" href="#collections"><span class="nav-icon">▦</span><span>Portfólio</span><span class="nav-indicator"></span></a>
+      <a class="nav-link" href="https://mariatfilmmaker02.vercel.app/Site/site.html#portfolio" target="_blank" rel="noopener"><span class="nav-icon">↗</span><span>Visualizar site</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="side-status"><span class="online-dot"></span><span><b>Conexão ativa</b><small>Sincronização em tempo real</small></span></div>
+      <div class="side-foot">ÁREA RESTRITA · ADMINISTRAÇÃO</div>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="breadcrumb">ESTÚDIO <span>/</span> <b>PORTFÓLIO</b></div><div class="topbar-right"><span class="live-label"><i></i> AO VIVO</span><button class="logout-btn" id="out"><span>↗</span> Sair</button></div></header>
+    <div class="page-content">
+      <form class="login-panel" id="login" hidden>
+        <div class="login-emblem">M<span>.</span></div><span class="eyebrow">ÁREA EXCLUSIVA</span><h1>Bem-vinda de volta.</h1><p>Acesse seu espaço para organizar e atualizar seu portfólio.</p>
+        <label class="field-label" for="em">E-mail</label><input type="email" id="em" placeholder="Seu e-mail" autocomplete="username" required>
+        <label class="field-label" for="pw">Senha</label><input type="password" id="pw" placeholder="Sua senha" autocomplete="current-password" required>
+        <button class="primary-btn login-submit">Entrar no estúdio <span>↗</span></button><small class="login-error" id="lerr"></small>
+      </form>
+      <div id="panel" hidden>
+        <section class="welcome-row" id="collections"><div><span class="eyebrow">PAINEL DE CONTROLE</span><h1>Seu portfólio<span>.</span></h1><p>Organize suas histórias, selecione seus melhores trabalhos e mantenha tudo atualizado.</p></div><a class="outline-btn" href="https://mariatfilmmaker02.vercel.app/Site/site.html#portfolio" target="_blank" rel="noopener">Ver site publicado <span>↗</span></a></section>
+        <section class="stats-grid" aria-label="Resumo do portfólio">
+          <article class="stat-card"><span class="stat-icon">▦</span><div><small>COLEÇÕES</small><strong id="statHighlights">0</strong><span>categorias criadas</span></div></article>
+          <article class="stat-card"><span class="stat-icon">▧</span><div><small>CONTEÚDOS</small><strong id="statItems">0</strong><span>mídias organizadas</span></div></article>
+          <article class="stat-card"><span class="stat-icon">◉</span><div><small>PUBLICADAS</small><strong id="statPublished">0</strong><span>visíveis no portfólio</span></div></article>
+        </section>
+        <section class="section-toolbar"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2>Suas coleções <span id="listCount">0 coleções</span></h2></div><button class="primary-btn" id="newH"><span>＋</span> Nova coleção</button></section>
+        <div class="collection-list" id="list"></div>
+        <footer class="page-footer"><span>MARIA TRINDADE · FILMMAKER</span><span>ALTERAÇÕES SINCRONIZADAS AUTOMATICAMENTE</span></footer>
+      </div>
+    </div>
+  </main>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden>
 <script type="module" src="admin.js"></script>
 </body>
