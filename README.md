@@ -34,11 +34,12 @@ supabase/
     20261210040428_move_portfolio_auth_helper_to_private_schema.sql
     20261210041132_enable_realtime_for_portfolio_content.sql
     20261210041445_split_portfolio_admin_write_policies.sql
+    20261210041850_allowlist_portfolio_admin_email.sql
 ```
 
 ## Ativação do administrador
 
-O banco, as políticas RLS, o bucket `portfolio` e a publicação Realtime já foram provisionados. Crie o usuário em **Supabase → Authentication → Users → Add user** e depois insira o UUID em `public.portfolio_admins`. Consulte [`Site/admin/ADMIN_SETUP.md`](Site/admin/ADMIN_SETUP.md). O painel não oferece cadastro público.
+O banco, as políticas RLS, o bucket `portfolio`, a publicação Realtime e a lista privada de e-mails autorizados já foram provisionados. Crie ou convide a conta de autenticação com o endereço previamente combinado e confirme o e-mail; o banco vincula o usuário ao grupo administrativo automaticamente. Consulte [`Site/admin/ADMIN_SETUP.md`](Site/admin/ADMIN_SETUP.md). O painel não oferece cadastro público.
 
 ## Publicação
 
